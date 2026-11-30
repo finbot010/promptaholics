@@ -1438,7 +1438,7 @@ img,video,iframe{max-width:100%;}
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
     <select id="polModel" style="padding:9px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:9px;color:var(--ink2);font-size:12px;font-family:'Instrument Sans',sans-serif;outline:none;cursor:pointer;" title="AI Model">
       <option value="openai" selected>GPT Image — Best Quality</option>
-      <option value="nano-banana">Gemini Flash — Fast & Free</option>
+      <option value="nano-banana">Gemini Flash — Fast</option>
       <option value="nano-banana-pro">Gemini Pro — Ultra Quality</option>
     </select>
     <button id="polGenBtn" onclick="polGenerate()" style="flex:1;padding:11px 20px;background:linear-gradient(135deg,#ffb232,#ffd700);color:#0d0d0f;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Syne',serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;min-width:160px;letter-spacing:.2px;">
@@ -3238,7 +3238,7 @@ async function polSubmitToVault(){
 
 function switchToFlux(){
   var sel = document.getElementById('polModel');
-  if(sel) sel.value = 'flux';
+  if(sel) sel.value = (sel.value === 'nano-banana') ? 'openai' : 'nano-banana';
   polGenerate();
 }
 
@@ -3288,24 +3288,58 @@ async function polGenerate(){
   }, 800);
 
   try{
-    // Correct Puter.js API — model strings confirmed from docs
+    // Puter.js first (better quality). If it errors, runs out of credit or stalls on a
+    // sign-in for too long, fall back to Pollinations (free, no key, lower resolution).
+    var sizeParts = ((document.getElementById('polSize')||{}).value || '1024x1024').split('x');
+    var sw = parseInt(sizeParts[0],10)||1024, sh = parseInt(sizeParts[1],10)||1024;
+    var ARS = {'1024x1024':'1:1','720x1280':'9:16','1280x720':'16:9','1024x768':'4:3'};
+    var ar = ARS[sw+'x'+sh] || '1:1';
     var imgOptions;
-    if(selectedModel === 'flux' || selectedModel === 'gpt-image-2'){
-      imgOptions = { model: 'openai/gpt-image-2', quality: selectedModel === 'gpt-image-2' ? 'high' : 'low' };
-    } else if(selectedModel === 'imagen'){
-      imgOptions = { model: 'gemini-2.5-flash-image-preview' };
+    if(selectedModel === 'nano-banana'){
+      imgOptions = { model: 'gemini-3.1-flash-image', quality: '1K', aspect_ratio: ar };
+    } else if(selectedModel === 'nano-banana-pro'){
+      imgOptions = { model: 'gemini-3-pro-image', quality: '1K', aspect_ratio: ar };
     } else {
-      imgOptions = { model: 'openai/gpt-image-2', quality: 'low' };
+      imgOptions = { model: 'gpt-image-2', quality: 'low', aspect_ratio: ar };
     }
+    var withTimeout = function(p, ms){
+      return Promise.race([p, new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, ms); })]);
+    };
+    var isPolicyError = function(err){
+      var m = (err && (err.message || (err.error && err.error.message) || String(err)) || '').toLowerCase();
+      return /safety|policy|violat|inappropriate|moderation/.test(m);
+    };
 
-    var imgElement;
+    var imgElement = null, usedBackup = false;
     try {
-      imgElement = await puter.ai.txt2img(fullPrompt, imgOptions);
+      if(typeof puter === 'undefined' || !puter.ai) throw new Error('puter unavailable');
+      imgElement = await withTimeout(puter.ai.txt2img(fullPrompt, imgOptions), 45000);
     } catch(modelErr) {
-      console.warn('Model failed, trying default:', modelErr);
-      // Fallback to default model (no options)
-      imgElement = await puter.ai.txt2img(fullPrompt, false);
+      console.warn('Puter image failed:', modelErr);
+      if(isPolicyError(modelErr)) throw modelErr;   // a blocked prompt would be blocked anywhere
+      if(status) status.textContent = 'Switching to our backup generator...';
+      try {
+        // Pollinations anonymous tier: free, no key, max ~768px per side
+        var scale = Math.min(1, 768 / Math.max(sw, sh));
+        var pw = Math.round(sw * scale / 8) * 8, ph = Math.round(sh * scale / 8) * 8;
+        var polUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullPrompt)
+                   + '?width=' + pw + '&height=' + ph + '&nologo=true&seed=' + Math.floor(Math.random()*1e9);
+        var polResp = await withTimeout(fetch(polUrl), 90000);
+        if(!polResp.ok && (polResp.status === 429 || polResp.status >= 500)){
+          await new Promise(function(r){ setTimeout(r, 6000); });   // free tier allows ~1 image per 5s
+          polResp = await withTimeout(fetch(polUrl + '1'), 90000);
+        }
+        if(!polResp.ok) throw new Error('backup HTTP ' + polResp.status);
+        var polBlob = await polResp.blob();
+        if(!/^image\//.test(polBlob.type)) throw new Error('backup returned no image');
+        imgElement = { src: URL.createObjectURL(polBlob) };
+        usedBackup = true;
+      } catch(backupErr) {
+        console.warn('Backup image failed:', backupErr);
+        throw new Error('Both generators are busy right now');
+      }
     }
+    if(usedBackup) setTimeout(function(){ showToast('Made with our free backup generator (smaller size)'); }, 1200);
 
     clearInterval(progTimer);
     if(prog) prog.style.width = '100%';
@@ -3365,13 +3399,13 @@ async function polGenerate(){
         +'<div style="font-size:12px;color:var(--ink2);line-height:1.7;margin-bottom:16px;">'
         +(isBlocked
           ? 'Try rephrasing — avoid realistic people,<br>violence, or explicit content.'
-          : 'Puter.js may be busy or need a login.<br>Try again or switch to a different model.')
+          : 'Our image generators are busy right now.<br>Wait a minute and try again, or pick a different model.')
         +'</div>'
         +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">'
         +'<button onclick="polGenerate()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(135deg,var(--orange),var(--o2));color:#fff;border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">'
         +'<i class="ti ti-refresh" style="font-size:13px;" aria-hidden="true"></i> Try Again'
         +'</button>'
-        +(isBlocked ? '<button onclick="switchToFlux()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--glass);border:1px solid var(--border2);color:var(--ink2);border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;"><i class="ti ti-bolt"></i> Switch to Flux</button>' : '')
+        +(isBlocked ? '<button onclick="switchToFlux()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--glass);border:1px solid var(--border2);color:var(--ink2);border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;"><i class="ti ti-bolt" aria-hidden="true"></i> Try another model</button>' : '')
         +'</div>'
         +'</div>';
     }
