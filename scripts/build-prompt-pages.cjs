@@ -387,7 +387,7 @@ const rounded = (Math.floor(byId.length / 100) * 100).toLocaleString('en-US') + 
 const exact = byId.length.toLocaleString('en-US');
 const CATS = names.length;
 const SKIP = /^(newsletter-|order-success|admin|login)/;
-const ADJ = '(?:free |expert |tested |structured, tested |structured |example |real |real-world |copy-ready |copy-paste |hand-crafted |curated |AI |free AI )*';
+const ADJ = '(?:CoSTAR-structured |free |expert |tested |structured, tested |structured |example |real |real-world |copy-ready |copy-paste |hand-crafted |curated |AI |free AI )*';
 const TOOL_COUNTS = {};
 byId.forEach(p => { TOOL_COUNTS[p._tool] = (TOOL_COUNTS[p._tool] || 0) + 1; });
 let synced = 0;
