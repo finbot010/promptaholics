@@ -316,6 +316,69 @@ fs.writeFileSync(path.join(ROOT, 'sitemap-prompts.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + `\n</urlset>\n`);
 
+// ── Prompt of the Day: one library prompt per day, same for everyone ─────
+// Chosen from strong text prompts; a fixed stride walks the whole pool before repeating.
+(function buildPotd() {
+  const fp = path.join(ROOT, 'prompt-of-the-day.html');
+  if (!fs.existsSync(fp)) return;
+  const html = fs.readFileSync(fp, 'utf8');
+  if (!html.includes('<!-- POTD:START -->')) return;
+  const TEXT_TOOLS = new Set(['chatgpt', 'claude', 'gemini']);
+  const pool = byId.filter(p => TEXT_TOOLS.has(p._tool) && p.text.length >= 400 && p.text.length <= 2600 && (p.desc || '').length > 20);
+  if (pool.length < 30) return;
+  const DAY = 86400000, epoch = Date.UTC(2026, 0, 1);
+  const dayNum = d => Math.floor((d - epoch) / DAY);
+  const pick = n => pool[((n * 7919) % pool.length + pool.length) % pool.length];
+  const today = Date.now();
+  const fmt = (t, o) => new Date(t).toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, o));
+
+  function why(p) {
+    const t = p.text, out = [];
+    const role = t.match(/^(?:act as|you are|you're|imagine you are)\s+([^.\n]{3,80})/im);
+    if (role) out.push(['It gives the AI a role.', 'Starting with “' + clip(role[0], 70) + '” tells the AI which expertise to answer from, so you get a specialist answer instead of a generic one.']);
+    const ph = placeholders(t);
+    if (ph.length) out.push(['It has fill-in-the-blanks.', (ph.length > 1 ? 'The ' + ph.length + ' parts in brackets (' : 'The part in brackets (') + ph.slice(0, 3).join(', ') + (ph.length > 3 ? '…' : '') + (ph.length > 1 ? ') let' : ') lets') + ' you reuse it for your own situation in seconds.']);
+    const inputs = (t.match(/^[A-Z][A-Za-z ,/'()-]{2,40}:\s*\[/gm) || []).length;
+    if (inputs >= 2) out.push(['It collects your context first.', 'It asks for ' + inputs + ' labeled details up front, the single biggest difference between a vague answer and a useful one.']);
+    if (/\b(give me|include|cover|for each|end with|then)\b/i.test(t)) out.push(['It spells out the deliverable.', 'Instead of “help me with…”, it lists exactly what the answer must contain, so nothing important gets skipped.']);
+    const fmtm = t.match(/\b(table|checklist|bullet|step[- ]by[- ]step|timeline|under \d+ words|\d+ (?:words|sentences|options|versions|ideas|questions)|subject line|script|template)\b/i);
+    if (fmtm) out.push(['It sets the format.', 'Asking for “' + fmtm[0].toLowerCase() + '” gives you something you can use right away instead of a wall of text.']);
+    if (/\b(don't|do not|avoid|never|no hype|not legal advice|honest|verify|confirm|\[CHECK\]|mark)\b/i.test(t)) out.push(['It builds in guardrails.', 'It tells the AI what to avoid or what to flag for checking, which keeps the answer honest and cuts made-up details.']);
+    if (out.length < 3) out.push(['It is specific.', 'Every sentence narrows what “good” looks like. Specific prompts get specific answers.']);
+    return out.slice(0, 5);
+  }
+
+  const p = pick(dayNum(today));
+  const tool = TOOLS[p._tool];
+  const weekItems = [];
+  for (let i = 1; i <= 7; i++) { const t = today - i * DAY; weekItems.push([t, pick(dayNum(t))]); }
+  const block = `<!-- POTD:START -->
+<section class="today" aria-labelledby="todayH1">
+  <div class="today-eyebrow">${esc(fmt(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))} · Day #${String(dayNum(today) + 1).padStart(3, '0')}</div>
+  <h1 id="todayH1">Prompt of the <span>Day</span></h1>
+  <div class="today-name">${esc(p.name)}</div>
+  <p class="today-desc">${esc(p.desc)}</p>
+  <div class="today-chips"><span class="tool">${esc(tool)}</span><a href="/p/c/${groupSlug(p._group)}.html">${esc(p._group)}</a><span>${p.text.split(/\s+/).length} words</span></div>
+  <div class="today-box">
+    <pre class="today-text" id="todayText" data-id="${esc(p.id)}" tabindex="0" aria-label="Prompt text">${esc(p.text)}</pre>
+    <div class="today-actions">
+      <button class="t-btn primary" type="button" id="todayCopy"><i class="ti ti-copy" aria-hidden="true"></i>Copy prompt</button>
+      <a class="t-btn" id="todayGpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a>
+      <a class="t-btn" id="todayClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a>
+      <a class="t-btn" href="/p/${p._slug}.html">Full page &amp; related prompts</a>
+    </div>
+  </div>
+  <h2>Why this prompt works</h2>
+  <ul class="why">${why(p).map(([h, b]) => `<li><strong>${esc(h)}</strong> ${esc(b)}</li>`).join('')}</ul>
+  <h2>The last 7 days</h2>
+  <ul class="week">${weekItems.map(([t, q]) => `<li><a href="/p/${q._slug}.html"><small>${esc(fmt(t, { weekday: 'short', month: 'short', day: 'numeric' }))} · ${esc(TOOLS[q._tool])}</small><strong>${esc(q.name)}</strong></a></li>`).join('')}</ul>
+</section>
+<!-- POTD:END -->`;
+  const next = html.replace(/<!-- POTD:START -->[\s\S]*?<!-- POTD:END -->/, block);
+  if (next !== html) fs.writeFileSync(fp, next);
+  console.log('Prompt of the Day: ' + p.name + ' (pool ' + pool.length + ')');
+})();
+
 // ── Single source of truth for the numbers shown on every page ───────────
 // Crawlers don't run JS, so the static HTML must already say the right thing.
 //   rounded  → "2,400+" in prose      exact → "2,438" in live counters
@@ -333,7 +396,7 @@ for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !SKIP.te
   const before = fs.readFileSync(fp, 'utf8');
   let after = before
     // prose: "1,671 prompts", "2,000+ free AI prompts", "362+ free prompts" (not "50 prompts on this page")
-    .replace(new RegExp('\\b(?:[1-9],\\d{3}|[2-9]\\d{2})\\+?(?=\\s+' + ADJ + 'prompts)', 'g'), (m, off, str) =>
+    .replace(new RegExp('\\b(?:[1-9],\\d{3}|[2-9]\\d{2})\\+?(?=\\s+' + ADJ + 'prompts)', 'gi'), (m, off, str) =>
       { const pre = str.slice(Math.max(0, off - 60), off);
         if (/launched a free AI prompt library with\s*$/.test(pre)) return m;      // a story set in the past
         return /\b(?:over|more than)\s*$/i.test(pre) ? rounded.replace('+', '') : rounded; })

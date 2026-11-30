@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Prompt of the Day — Promptaholics</title>
+<title>Prompt of the Day — A Free AI Prompt Every Day | Promptaholics</title>
 <link rel="canonical" href="https://promptaholics.com/prompt-of-the-day.html"/>
-<meta name="description" content="A fresh AI prompt every day for ChatGPT, Claude and Gemini, built on proven prompt frameworks. Copy it free, try it today and come back tomorrow for a new one."/>
+<meta name="description" content="One hand-picked AI prompt every day for ChatGPT, Claude and Gemini, with a breakdown of why it works and the last 7 days of picks. Copy it free and come back tomorrow."/>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
@@ -104,6 +104,38 @@ html,body{
   padding:80px 24px 110px;
   max-width:860px;margin:0 auto;
 }
+
+
+/* ── TODAY'S PICK (built daily by scripts/build-prompt-pages.cjs) ── */
+.today{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:96px 24px 8px;}
+.today-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a6a6c8;margin-bottom:10px;}
+.today h1{font-family:'Syne',serif;font-weight:900;font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin-bottom:8px;}
+.today h1 span{color:var(--orange);}
+.today-name{font-family:'Syne',serif;font-weight:800;font-size:clamp(20px,3.4vw,26px);margin:22px 0 8px;line-height:1.25;}
+.today-desc{color:#c8c8d8;font-size:15px;line-height:1.6;max-width:68ch;margin-bottom:14px;}
+.today-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.today-chips a,.today-chips span{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--border2);color:var(--ink);text-decoration:none;background:var(--glass);}
+.today-chips .tool{border-color:rgba(255,98,36,.5);color:#ffb08f;}
+.today-box{background:rgba(18,18,27,.92);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;}
+.today-text{font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;padding:18px;max-height:420px;overflow:auto;color:var(--ink);}
+.today-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--border);}
+.t-btn{display:inline-flex;align-items:center;gap:6px;font:600 14px 'Instrument Sans',sans-serif;padding:9px 16px;border-radius:10px;border:1px solid var(--border2);background:var(--glass2);color:var(--ink);cursor:pointer;text-decoration:none;min-height:40px;}
+.t-btn:hover{background:var(--glass3);}
+.t-btn.primary{background:var(--orange);border-color:var(--orange);color:#07070a;}
+.t-btn:focus-visible,.today a:focus-visible{outline:2px solid var(--o2);outline-offset:2px;}
+.today h2{font-family:'Syne',serif;font-weight:800;font-size:20px;margin:34px 0 12px;}
+.why{list-style:none;display:grid;gap:10px;}
+.why li{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:#c8c8d8;font-size:14.5px;line-height:1.55;}
+.why li strong{color:var(--ink);}
+.week{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.week a{display:block;height:100%;background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);}
+.week a:hover{border-color:rgba(255,98,36,.55);}
+.week small{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#a6a6c8;margin-bottom:4px;}
+.week strong{font-size:14.5px;line-height:1.35;}
+.gen-head{text-align:center;margin:8px 0 18px;}
+.gen-head h2{font-family:'Syne',serif;font-weight:800;font-size:22px;margin-bottom:6px;}
+.gen-head p{color:#a6a6c8;font-size:14px;}
+.stage{min-height:auto !important;padding-top:40px !important;}
 
 /* ── DATE LABEL ── */
 .date-label{
@@ -472,12 +504,40 @@ html,body{
     <a href="prompt-builder.html" class="nav-link">Builder</a>
     <a href="agent.html" class="nav-link">PA Agent</a>
     <a href="vault.html" class="nav-link">Vault</a>
-    <a href="library.html" class="nav-cta" id="navPromptCount">1,487+ Prompts →</a>
+    <a href="library.html" class="nav-cta" id="navPromptCount">2,400+ Prompts →</a>
   </div>
 </nav>
 
-<!-- ── MAIN STAGE ── -->
+<!-- ── TODAY'S PICK — generated daily from the library (crawlable HTML) ── -->
+<!-- POTD:START -->
+<section class="today" aria-labelledby="todayH1">
+  <div class="today-eyebrow">Monday, November 30, 2026 · Day #334</div>
+  <h1 id="todayH1">Prompt of the <span>Day</span></h1>
+  <div class="today-name">Viral LinkedIn Post Formula</div>
+  <p class="today-desc">Creates 5 high-engagement LinkedIn posts using proven viral formats.</p>
+  <div class="today-chips"><span class="tool">ChatGPT</span><a href="/p/c/marketing-and-branding.html">Marketing &amp; Branding</a><span>94 words</span></div>
+  <div class="today-box">
+    <pre class="today-text" id="todayText" data-id="1670" tabindex="0" aria-label="Prompt text">You are a LinkedIn content expert. Write 5 high-engagement LinkedIn posts about: [YOUR TOPIC OR EXPERIENCE]. Use these proven formats: 1) The Contrarian Take (disagree with conventional wisdom in your field), 2) The Personal Story with Lesson (vulnerable moment that taught you something), 3) The Numbered List with a Twist (last item is surprising), 4) The Hot Take (bold opinion stated confidently), 5) The Behind the Scenes (what actually happens nobody talks about). For each post write the hook, body under 300 words, engagement question, and 3 hashtags. Make each hook stop the scroll.</pre>
+    <div class="today-actions">
+      <button class="t-btn primary" type="button" id="todayCopy"><i class="ti ti-copy" aria-hidden="true"></i>Copy prompt</button>
+      <a class="t-btn" id="todayGpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a>
+      <a class="t-btn" id="todayClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a>
+      <a class="t-btn" href="/p/viral-linkedin-post-formula.html">Full page &amp; related prompts</a>
+    </div>
+  </div>
+  <h2>Why this prompt works</h2>
+  <ul class="why"><li><strong>It gives the AI a role.</strong> Starting with “You are a LinkedIn content expert” tells the AI which expertise to answer from, so you get a specialist answer instead of a generic one.</li><li><strong>It has fill-in-the-blanks.</strong> The part in brackets ([YOUR TOPIC OR EXPERIENCE]) lets you reuse it for your own situation in seconds.</li><li><strong>It spells out the deliverable.</strong> Instead of “help me with…”, it lists exactly what the answer must contain, so nothing important gets skipped.</li><li><strong>It sets the format.</strong> Asking for “under 300 words” gives you something you can use right away instead of a wall of text.</li></ul>
+  <h2>The last 7 days</h2>
+  <ul class="week"><li><a href="/p/teacher-career-change-resume.html"><small>Sun, Nov 29 · ChatGPT</small><strong>Teacher Career Change Resume</strong></a></li><li><a href="/p/executive-memo-writer.html"><small>Sat, Nov 28 · Claude</small><strong>Executive Memo Writer</strong></a></li><li><a href="/p/30-day-content-calendar.html"><small>Fri, Nov 27 · ChatGPT</small><strong>30-Day Content Calendar</strong></a></li><li><a href="/p/emergency-fund-builder.html"><small>Thu, Nov 26 · ChatGPT</small><strong>Emergency Fund Builder</strong></a></li><li><a href="/p/meeting-efficiency-system.html"><small>Wed, Nov 25 · ChatGPT</small><strong>Meeting Efficiency System</strong></a></li><li><a href="/p/local-business-license-requirements-finder.html"><small>Tue, Nov 24 · Gemini</small><strong>Local Business License Requirements Finder</strong></a></li><li><a href="/p/tiktok-live-scene-aida-designer.html"><small>Mon, Nov 23 · ChatGPT</small><strong>TikTok Live Scene AIDA Designer</strong></a></li></ul>
+</section>
+<!-- POTD:END -->
+
+<!-- ── MAIN STAGE: fresh AI-generated prompt ── -->
 <main class="stage">
+  <div class="gen-head">
+    <h2>Want something different?</h2>
+    <p>Pick a category and generate a brand-new prompt with AI.</p>
+  </div>
 
   <!-- Date -->
   <div class="date-label" id="dateLabel">Day #001 · Loading...</div>
@@ -789,6 +849,8 @@ The prompt must:
     // Hide loading, show prompt
     document.getElementById('loadingWrap').style.display = 'none';
     document.getElementById('promptWrap').style.display = 'block';
+    document.getElementById('promptWrap').style.opacity = '1';
+    var ps=document.getElementById('prevStrip'); if(ps) ps.style.display='';
 
     // Typewrite
     typewrite(document.getElementById('promptText'), currentPrompt, 14, () => {
@@ -924,6 +986,7 @@ function showToast(msg){
 //  PREV PROMPTS
 // ══════════════════════════════════════════
 function renderPrev(){
+  var _ps=document.getElementById('prevStrip'); if(_ps) _ps.style.display = prevPrompts.length ? '' : 'none';
   const list=document.getElementById('prevList');
   if(!prevPrompts.length){list.innerHTML='<span style="font-size:10px;color:var(--ink3);font-family:\'JetBrains Mono\',monospace;">Generate your first prompt above</span>';return;}
   list.innerHTML=prevPrompts.map(p=>
@@ -986,7 +1049,29 @@ function setDate(){
 setDate();
 document.getElementById('statGen').textContent=genCount;
 renderPrev();
-setTimeout(()=>doGenerate(activeCat),300);
+// Show the generator ready to use instead of calling the AI on every page load
+document.getElementById('loadingWrap').style.display='none';
+document.getElementById('catName').textContent = activeCat.name;
+(function(){
+  var pt=document.getElementById('promptText'), pw=document.getElementById('promptWrap');
+  pw.style.display='none';   // nothing to show until the visitor generates one
+  var dl=document.getElementById('dateLabel'); if(dl) dl.style.display='none';
+  var ps=document.getElementById('prevStrip'); if(ps && !prevPrompts.length) ps.style.display='none';
+  document.getElementById('actionsRow').style.display='flex';
+  var gb=document.getElementById('genBtn'); if(gb) gb.lastChild.textContent='Generate';
+})();
+// Today's pick: copy and open-in buttons
+(function(){
+  var el=document.getElementById('todayText'); if(!el) return;
+  var t=el.textContent, c=document.getElementById('todayCopy'), g=document.getElementById('todayGpt'), cl=document.getElementById('todayClaude');
+  if(g) g.href='https://chatgpt.com/?q='+encodeURIComponent(t);
+  if(cl) cl.href='https://claude.ai/new?q='+encodeURIComponent(t);
+  if(c) c.addEventListener('click',function(){
+    var done=function(){ showToast('Copied!'); try{ if(window.gtag) gtag('event','copy_prompt',{prompt_id:el.dataset.id,source:'potd'}); }catch(e){} };
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(done,function(){ showToast('Copy failed — select the text and copy it'); }); }
+    else { var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}finally{a.remove();} done(); }
+  });
+})();
 </script>
 
 <!-- Dynamic prompt count -->

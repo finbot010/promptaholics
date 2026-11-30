@@ -8,7 +8,7 @@ on:
     paths: ['prompts.js', 'scripts/build-prompt-pages.cjs']
   workflow_dispatch:
   schedule:
-    - cron: '17 9 * * *'   # daily: refresh the Vault snapshot and counts
+    - cron: '7 0 * * *'   # daily just after midnight UTC: new Prompt of the Day, Vault snapshot, counts
 
 permissions:
   contents: write
