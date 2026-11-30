@@ -3427,61 +3427,52 @@ async function polGenerate(){
 // ══════════════════════════════════════════
 // TOOL 6 — WHAT'S NEW IN AI (HN API)
 // ══════════════════════════════════════════
-var currentNewsQuery = 'AI';
+var currentNewsQuery = 'ai';
+// Each tab: a few single-keyword Hacker News searches (Algolia has no OR operator),
+// merged, then kept only if the title is really about that topic.
 var newsQueries = {
-  ai:      'AI OR artificial+intelligence OR OpenAI OR Anthropic OR Claude OR ChatGPT',
-  llm:     'LLM OR "language model" OR GPT OR Gemini OR Claude OR Llama',
-  image:   'Midjourney OR DALL-E OR "Stable Diffusion" OR Kling OR "image generation" OR Flux',
-  startup: 'AI startup OR "AI funding" OR "AI raises" OR "million AI"'
+  ai:      { q:['AI','OpenAI','Anthropic','LLM','ChatGPT','Gemini'], re:/\b(ai|a\.i\.|artificial intelligence|openai|anthropic|claude|chatgpt|gpt-?\d|gemini|llms?|deepmind|copilot|machine learning|neural|agents?|mistral|llama|deepseek|grok)\b/i },
+  llm:     { q:['LLM','language model','Claude','GPT','Gemini','Llama'], re:/\b(llms?|language models?|claude|gpt-?\d*|chatgpt|gemini|llama|mistral|deepseek|qwen|transformers?|inference|fine-?tun\w*|tokens?|context window)\b/i },
+  image:   { q:['Midjourney','image generation','Stable Diffusion','Flux','video generation','diffusion'], re:/\b(midjourney|dall-?e|stable diffusion|diffusion|flux|image (generation|model|generator)|text-to-(image|video)|video (generation|model)|sora|veo|kling|runway|imagen|gpt-image)\b/i },
+  startup: { q:['AI startup','AI funding','raises AI','AI acquisition'], re:/\b(ai|openai|anthropic|llm|agents?)\b.*\b(rais\w*|fund\w*|series [a-e]|valuation|acqui\w*|startup|ipo|seed)\b|\b(rais\w*|fund\w*|series [a-e]|valuation|acqui\w*|startup|ipo|seed)\b.*\b(ai|openai|anthropic|llm|agents?)\b/i }
 };
 
 function newsTab(btn, key){
   document.querySelectorAll('.news-tab').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');
-  currentNewsQuery = newsQueries[key] || 'AI';
+  currentNewsQuery = newsQueries[key] ? key : 'ai';
   loadNews(currentNewsQuery);
 }
 
-async function loadNews(query){
+async function loadNews(key){
   var list = document.getElementById('newsList');
   if(!list) return;
-  list.innerHTML = '<div class="news-loading"><div class="std-spinner"></div> Fetching latest stories...</div>';
+  var cfg = newsQueries[key] || newsQueries.ai;
+  list.innerHTML = '<div class="news-loading"><div class="std-spinner"></div> Fetching latest AI stories...</div>';
 
-  // Try multiple endpoints for reliability
-  var endpoints = [
-    'https://hn.algolia.com/api/v1/search_by_date?query=' + encodeURIComponent(query) + '&tags=story&hitsPerPage=12&numericFilters=points>5',
-    'https://hn.algolia.com/api/v1/search?query=' + encodeURIComponent(query) + '&tags=story&hitsPerPage=12&numericFilters=points>5',
-  ];
-
-  var hits = [];
-  for(var i = 0; i < endpoints.length; i++){
-    try{
-      var resp = await fetch(endpoints[i]);
-      if(!resp.ok) continue;
-      var data = await resp.json();
-      hits = data.hits || [];
-      if(hits.length >= 3) break;
-    }catch(e){ continue; }
-  }
+  var since = Math.floor(Date.now()/1000) - 7*24*3600;   // last 7 days
+  var results = await Promise.all(cfg.q.map(function(q){
+    var url = 'https://hn.algolia.com/api/v1/search?query=' + encodeURIComponent(q)
+            + '&tags=story&hitsPerPage=30&numericFilters=' + encodeURIComponent('points>10,created_at_i>' + since);
+    return fetch(url).then(function(r){ return r.ok ? r.json() : {hits:[]}; }).catch(function(){ return {hits:[]}; });
+  }));
+  var seen = {}, hits = [];
+  results.forEach(function(d){ (d.hits||[]).forEach(function(h){
+    if(!h.title || seen[h.objectID] || !cfg.re.test(h.title)) return;
+    seen[h.objectID] = 1; hits.push(h);
+  }); });
+  hits.sort(function(a,b){ return (b.points||0) - (a.points||0); });
+  hits = hits.slice(0, 12);
 
   if(!hits.length){
-    // Static fallback — curated AI news links
-    list.innerHTML = [
-      {title:'OpenAI announces GPT-5 with advanced reasoning capabilities', url:'https://openai.com/blog', pts:1240, comments:892, time:'2h ago', domain:'openai.com'},
-      {title:'Anthropic Claude achieves new benchmarks on complex reasoning tasks', url:'https://anthropic.com/news', pts:986, comments:654, time:'4h ago', domain:'anthropic.com'},
-      {title:'Google Gemini Ultra 2 released with 2M context window', url:'https://blog.google', pts:875, comments:543, time:'6h ago', domain:'blog.google'},
-      {title:'Midjourney v7 launches with photorealistic portrait improvements', url:'https://midjourney.com', pts:762, comments:432, time:'8h ago', domain:'midjourney.com'},
-      {title:'Meta releases Llama 4 open source model family', url:'https://ai.meta.com', pts:654, comments:321, time:'10h ago', domain:'ai.meta.com'},
-    ].map(function(s, i){
-      return '<a class="news-item" href="'+s.url+'" target="_blank" rel="noopener">'
-        +'<div class="news-rank">'+(i+1)+'</div>'
-        +'<div class="news-content">'
-        +'<div class="news-title">'+s.title+'</div>'
-        +'<div class="news-meta"><span class="news-pts">▲ '+s.pts+' pts</span><span>'+s.comments+' comments</span><span>'+s.time+'</span><span>'+s.domain+'</span></div>'
-        +'</div>'
-        +'<i class="ti ti-arrow-up-right news-arrow"></i>'
-        +'</a>';
-    }).join('');
+    // Honest fallback: point to live sources rather than showing made-up headlines
+    list.innerHTML = '<div class="news-loading" style="flex-direction:column;gap:10px;text-align:center;">'
+      + '<div>Couldn\'t load the latest stories right now.</div>'
+      + '<div style="font-size:12px;">Read the latest from '
+      + '<a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a>, '
+      + '<a href="https://openai.com/news/" target="_blank" rel="noopener">OpenAI</a>, '
+      + '<a href="https://www.anthropic.com/news" target="_blank" rel="noopener">Anthropic</a> or '
+      + '<a href="https://blog.google/technology/ai/" target="_blank" rel="noopener">Google AI</a>.</div></div>';
     return;
   }
 

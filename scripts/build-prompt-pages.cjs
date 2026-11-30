@@ -316,15 +316,39 @@ fs.writeFileSync(path.join(ROOT, 'sitemap-prompts.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + `\n</urlset>\n`);
 
-// Keep the visible counts on the main pages in step with the library (crawlers don't run JS)
+// ── Single source of truth for the numbers shown on every page ───────────
+// Crawlers don't run JS, so the static HTML must already say the right thing.
+//   rounded  → "2,400+" in prose      exact → "2,438" in live counters
+//   CATS     → the number of browsable categories (the /p/c/ hub pages)
 const rounded = (Math.floor(byId.length / 100) * 100).toLocaleString('en-US') + '+';
-for (const f of ['library.html', 'index.html', 'ai-prompt-library.html']) {
+const exact = byId.length.toLocaleString('en-US');
+const CATS = names.length;
+const SKIP = /^(newsletter-|order-success|admin|login)/;
+const ADJ = '(?:free |expert |tested |structured, tested |structured |example |real |real-world |copy-ready |copy-paste |hand-crafted |curated |AI |free AI )*';
+const TOOL_COUNTS = {};
+byId.forEach(p => { TOOL_COUNTS[p._tool] = (TOOL_COUNTS[p._tool] || 0) + 1; });
+let synced = 0;
+for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !SKIP.test(f))) {
   const fp = path.join(ROOT, f);
-  if (!fs.existsSync(fp)) continue;
   const before = fs.readFileSync(fp, 'utf8');
-  const after = before
-    .replace(/\b[1-9],\d00\+/g, rounded)
-    .replace(/(<span id="libCount">)[\d,]+(<\/span>)/, '$1' + byId.length.toLocaleString('en-US') + '$2');
-  if (after !== before) fs.writeFileSync(fp, after);
+  let after = before
+    // prose: "1,671 prompts", "2,000+ free AI prompts", "362+ free prompts" (not "50 prompts on this page")
+    .replace(new RegExp('\\b(?:[1-9],\\d{3}|[2-9]\\d{2})\\+?(?=\\s+' + ADJ + 'prompts)', 'g'), (m, off, str) =>
+      { const pre = str.slice(Math.max(0, off - 60), off);
+        if (/launched a free AI prompt library with\s*$/.test(pre)) return m;      // a story set in the past
+        return /\b(?:over|more than)\s*$/i.test(pre) ? rounded.replace('+', '') : rounded; })
+    // counters that JS updates later, but crawlers read first
+    .replace(/(id="(?:libCount|footerCount|statPromptCount|heroSubCount|ctaCount)"[^>]*>)[\d,]+/g, '$1' + exact)
+    .replace(/(id="(?:heroStatCount|badgeCount)"[^>]*>)[\d,]+(?=(?:<\/?span>)?\+)/g, '$1' + rounded.replace('+', ''))
+    .replace(/(class="(?:live-count|hero-stat-num)"[^>]*>)[1-9],\d{3}\+/g, '$1' + rounded)
+    // per-tool counts: "259 free ChatGPT prompts", "200+ Claude-specific prompts" (only numbers ≥100, so "10 ChatGPT prompts" lists stay)
+    .replace(/\b(?:[1-9],\d{3}|[1-9]\d{2})\+?(?= (?:free )?(ChatGPT|Claude-specific|Claude|Gemini|Midjourney) prompts)/g, (m, tool) => {
+      const n = TOOL_COUNTS[tool.replace('-specific', '').toLowerCase()] || 0;
+      return n >= 100 ? (Math.floor(n / 100) * 100).toLocaleString('en-US') + '+' : m; })
+    // categories: "18 categories", "40+ Categories" stat tiles
+    .replace(/\b(?:1[0-9]|[2-9]\d)\+?(?= categories\b)/gi, String(CATS))
+    .replace(/(class="(?:stat-n|n)">)(?:1[0-9]|[2-9]\d)\+?(<\/span>\s*<(?:div|span) class="(?:stat-l|l)">Categories)/g, '$1' + CATS + '$2');
+  if (after !== before) { fs.writeFileSync(fp, after); synced++; }
 }
+if (synced) console.log('Synced prompt/category counts on ' + synced + ' pages: ' + rounded + ' prompts, ' + CATS + ' categories.');
 console.log(`Built ${byId.length} prompt pages, ${names.length} category pages and the index — ${(bytes / 1048576).toFixed(1)} MB, avg ${(bytes / (byId.length + names.length + 1) / 1024).toFixed(1)} KB/page.`);
