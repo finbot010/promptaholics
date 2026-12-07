@@ -1284,7 +1284,7 @@ function liveDataBlock(){
   } else out+='\n\nBREVO DATA: Unavailable this session'+(window.__brevoError?' ('+window.__brevoError+')':'')+'. Do not state a subscriber number; tell the user what the error says to fix.';
   var L=window.__libStats;
   if(L) out+='\n\nLIVE LIBRARY DATA: '+L.count.toLocaleString()+' prompts across '+L.cats+' categories'+(L.updated?' (export updated '+L.updated+')':'')+'. By tool: '+L.tools+'. Top categories: '+L.top+'.';
-  else out+='\n\nLIBRARY DATA: Unavailable this session — say the library has over 2,400 prompts and do not give an exact count.';
+  else out+='\n\nLIBRARY DATA: Unavailable this session — say the library has over 2,600 prompts and do not give an exact count.';
   var n=window.__netlifyStats;
   if(n) out+='\n\nLIVE NETLIFY DATA: Deploy status: '+(n.deploy?.state||'unknown')+'. Last deploy time: '+(n.deploy?.deployTime||'?')+'s. Branch: '+(n.deploy?.branch||'main')+'.';
   else out+='\n\nNETLIFY DATA: Unavailable this session'+(window.__netlifyError?' ('+window.__netlifyError+')':'')+' — do not guess deploy status; tell the user what the error says to fix.';
@@ -1340,7 +1340,7 @@ async function generateWeeklyEmail(){
   }
   addLog('📧','Using '+(topPrompts.length||'no')+' auto-graded prompts','var(--blue)');
 
-  var emailSys=`You are the email copywriter for Promptaholics.com, a free AI prompt library with 2,400+ structured prompts. Write a weekly email newsletter.
+  var emailSys=`You are the email copywriter for Promptaholics.com, a free AI prompt library with 2,600+ structured prompts. Write a weekly email newsletter.
 
 FORMAT:
 Subject: [specific, compelling subject line]
@@ -2088,7 +2088,7 @@ async function generatePromoPack(){
   setPromoStatus('Writing posts…','running');
   addLog('📣','Promoter: writing posts for "'+promoPrompt.name.slice(0,40)+'"','var(--orange)');
 
-  var sys='You write organic social posts for Promptaholics.com, a free library of 2,400+ copy-paste AI prompts (no signup). '
+  var sys='You write organic social posts for Promptaholics.com, a free library of 2,600+ copy-paste AI prompts (no signup). '
     +'Each post features ONE real prompt and gives genuine value first — the reader should be able to use the idea even without clicking. '
     +'No hype words (game-changer, revolutionary, unlock), no fake stats, no claims you cannot back up. Sound like a person, not a brand. '
     +'Do NOT include any URL in the text; the link is attached separately. '
