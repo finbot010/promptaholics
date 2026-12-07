@@ -1251,6 +1251,7 @@ function bingBlock(b){
   if(b.topQueries&&b.topQueries.length) o+='\nTop Bing queries (28d): '+b.topQueries.slice(0,12).map(function(q){return '"'+q.query+'" '+q.clicks+' clicks/'+q.impressions+' impr'+(q.position?' pos '+q.position:'');}).join('; ')+'.';
   if(b.opportunities&&b.opportunities.length) o+='\nLow-CTR opportunities (many impressions, few clicks — improve title/description or add a matching page): '+b.opportunities.map(function(q){return '"'+q.query+'" '+q.impressions+' impr, CTR '+q.ctr+'%'+(q.position?', pos '+q.position:'');}).join('; ')+'.';
   if(b.topPages&&b.topPages.length) o+='\nTop pages on Bing (28d): '+b.topPages.slice(0,8).map(function(p){return String(p.page||p.query||'').replace('https://promptaholics.com','')+' '+p.clicks+' clicks';}).join('; ')+'.';
+  if(b.botQueriesFiltered) o+='\nNote: '+b.botQueriesFiltered.rows+' machine-generated Bing queries (pasted spreadsheet rows, '+Number(b.botQueriesFiltered.impressions).toLocaleString()+' impressions, no clicks) were left out of the query lists; Bing\'s overall impression totals still include them, so judge growth by clicks.';
   if(b.crawl) o+='\nBing crawl: '+(b.crawl.inIndex!=null?b.crawl.inIndex+' pages in index, ':'')+(b.crawl.inLinks!=null?b.crawl.inLinks+' inbound links, ':'')+b.crawl.crawledPages7d+' pages crawled in 7d, '+b.crawl.crawlErrors7d+' crawl errors (4xx '+b.crawl.code4xx7d+', 5xx '+b.crawl.code5xx7d+').';
   return o;
 }
