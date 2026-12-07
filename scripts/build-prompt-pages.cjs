@@ -260,13 +260,28 @@ ${rel.length ? `<h2>Related ${esc(p._group.toLowerCase())} prompts</h2>
 }
 
 // ── Category hub ──────────────────────────────────────────────
+// What people actually type into search for each category (from the Bing keyword report)
+const GROUP_KEYWORD = {
+  'Writing & Content': 'ChatGPT Prompts for Writing',
+  'Business & Strategy': 'ChatGPT Prompts for Business',
+  'Marketing & Branding': 'ChatGPT Prompts for Marketing',
+  'Code & Tech': 'ChatGPT Prompts for Coding',
+  'Education & Learning': 'AI Prompts for Students and Teachers',
+  'Career & Resume': 'ChatGPT Prompts for Resumes and Job Hunting',
+  'Image & Art': 'AI Image Prompts',
+  'Productivity': 'ChatGPT Prompts for Productivity',
+  'Personal Finance & Investing': 'ChatGPT Prompts for Personal Finance',
+  'Email, Sales & Communication': 'ChatGPT Prompts for Emails and Sales',
+};
 function groupPage(g) {
   const list = groups[g];
   const url = `${SITE}/p/c/${groupSlug(g)}.html`;
   const counts = {};
   list.forEach(q => counts[TOOLS[q._tool]] = (counts[TOOLS[q._tool]] || 0) + 1);
   const toolsTxt = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} for ${k}`).join(', ');
-  const title = `${list.length} Free ${g} Prompts — ChatGPT, Claude & Gemini | Promptaholics`;
+  const kw = GROUP_KEYWORD[g];
+  const title = kw ? `${kw}: ${list.length} Free ${g} Prompts | Promptaholics`
+                   : `${list.length} Free ${g} Prompts — ChatGPT, Claude & Gemini | Promptaholics`;
   const desc = clip(`Browse ${list.length} free ${g.toLowerCase()} AI prompts (${toolsTxt}). Copy any prompt in one click — no signup needed.`, 158);
   const bc = [['Home', '/'], ['Prompts', '/p/'], [g, `/p/c/${groupSlug(g)}.html`]];
   const sorted = [...list].sort((a, b) => (b.feat ? 1 : 0) - (a.feat ? 1 : 0) || a.name.localeCompare(b.name));
@@ -274,7 +289,7 @@ function groupPage(g) {
     mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: sorted.slice(0, 100).map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/p/${q._slug}.html`, name: q.name })) } }] };
   return head({ title, desc, canonical: url, jsonld, ogType: 'website' }) + `
 ${crumbs(bc)}
-<h1>${esc(g)} prompts</h1>
+<h1>${esc(kw || g + ' prompts')}</h1>
 <p class="lede">${list.length} free prompts — ${esc(toolsTxt)}. Featured prompts come first, then A to Z.</p>
 <ul class="grid">${sorted.map(card).join('')}</ul>
 <p style="margin-top:24px"><a href="/p/">← All categories</a></p>
